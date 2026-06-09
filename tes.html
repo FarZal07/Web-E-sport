@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRX Arena — Esport Management System</title>
+<style>
+:root {
+  --bg: #07080f;
+  --bg-card: #0c0e1a;
+  --bg-input: #131627;
+  --bg-row: #0f1120;
+  --mag: #ff0055;
+  --cyan: #00e5c4;
+  --pur: #7b2cbf;
+  --gold: #f5a623;
+  --text: #f0f4ff;
+  --muted: #5a6480;
+  --border: rgba(255,0,85,0.12);
+  --border2: rgba(255,255,255,0.05);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* TOPBAR */
+.topbar{background:var(--bg-card);border-bottom:1px solid var(--border2);padding:0 20px;display:flex;align-items:center;gap:4px;height:54px;overflow-x:auto;flex-shrink:0;position:sticky;top:0;z-index:100}
+.logo{font-size:17px;font-weight:900;letter-spacing:2px;color:var(--text);text-transform:uppercase;white-space:nowrap;margin-right:20px}
+.logo span{color:var(--mag);text-shadow:0 0 14px rgba(255,0,85,.4)}
+.nav-btn{padding:7px 13px;border:none;background:none;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;border-radius:8px;transition:.2s;white-space:nowrap;border-bottom:2px solid transparent}
+.nav-btn:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-btn.active{color:var(--text);background:rgba(255,0,85,.12);border-bottom-color:var(--mag)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.badge-online{display:flex;align-items:center;gap:6px;background:var(--bg-input);padding:5px 12px;border-radius:20px;border:1px solid var(--border2);font-size:12px;font-weight:600;white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.notif-btn{width:34px;height:34px;background:var(--bg-input);border:1px solid var(--border2);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px;position:relative;transition:.2s}
+.notif-btn:hover{color:var(--text)}
+.notif-dot{position:absolute;top:6px;right:6px;width:5px;height:5px;background:var(--mag);border-radius:50%}
+
+/* PAGES */
+.page{display:none;padding:24px 20px;flex:1}
+.page.active{display:block}
+
+/* PAGE HEADER */
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;gap:12px}
+.page-title{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.page-title small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:3px;letter-spacing:0}
+
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{background:var(--bg-card);border:1px solid var(--border2);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;inset:0 0 auto 0;height:3px}
+.stat-card.s1::after{background:linear-gradient(90deg,var(--mag),var(--pur))}
+.stat-card.s2::after{background:linear-gradient(90deg,var(--cyan),#0078d7)}
+.stat-card.s3::after{background:linear-gradient(90deg,var(--gold),#e06c00)}
+.stat-card.s4::after{background:linear-gradient(90deg,var(--pur),#b04af0)}
+.stat-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.stat-val{font-size:26px;font-weight:800;color:var(--text)}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* 2-COL GRID */
+.grid2{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:900px){.grid2{grid-template-columns:1.5fr 1fr}}
+
+/* CARD */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:22px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--mag),var(--pur),var(--cyan))}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.card-title{font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text)}
+
+/* FORM */
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+input,select,textarea{width:100%;padding:11px 14px;background:var(--bg-input);border:1px solid rgba(255,255,255,.06);border-radius:10px;color:var(--text);font-size:13px;font-weight:500;transition:.2s}
+input:focus,select:focus{outline:none;border-color:var(--mag);box-shadow:0 0 12px rgba(255,0,85,.12)}
+.row2{display:flex;gap:10px}
+.row2>*{flex:1}
+
+/* BUTTONS */
+.btn{padding:11px 18px;border:none;border-radius:10px;font-weight:700;font-size:13px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:.2s}
+.btn-primary{background:linear-gradient(135deg,var(--mag),#c8003f);color:#fff;box-shadow:0 4px 16px rgba(255,0,85,.25)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,0,85,.35)}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--text);border:1px solid rgba(255,255,255,.07)}
+.btn-ghost:hover{background:rgba(255,255,255,.09);transform:translateY(-1px)}
+.btn-cyan{background:rgba(0,229,196,.12);color:var(--cyan);border:1px solid rgba(0,229,196,.2)}
+.btn-cyan:hover{background:rgba(0,229,196,.2)}
+.btn-sm{padding:7px 13px;font-size:11px}
+.btn-block{width:100%}
+.btn-danger{background:rgba(255,0,85,.1);color:var(--mag);border:1px solid rgba(255,0,85,.2)}
+
+/* RADIO TILES */
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{flex:1;min-width:80px;padding:11px 10px;text-align:center;background:var(--bg-input);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);transition:.2s;position:relative}
+.tile input{display:none}
+.tile:has(input:checked){border-color:var(--cyan);background:rgba(0,229,196,.07);color:var(--cyan)}
+.tile-icon{font-size:18px;display:block;margin-bottom:4px}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 8px;border-bottom:1px solid var(--border2);white-space:nowrap}
+td{padding:12px 8px;border-bottom:1px solid rgba(255,255,255,.02);color:#b8c4dc;vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.015)}
+
+/* BADGES */
+.badge{padding:3px 9px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+.b-red{background:rgba(255,0,85,.1);color:var(--mag);border:1px solid rgba(255,0,85,.15)}
+.b-green{background:rgba(0,229,196,.08);color:var(--cyan);border:1px solid rgba(0,229,196,.15)}
+.b-gold{background:rgba(245,166,35,.1);color:var(--gold);border:1px solid rgba(245,166,35,.2)}
+.b-pur{background:rgba(123,44,191,.15);color:#c97ff0;border:1px solid rgba(123,44,191,.25)}
+.b-gray{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.08)}
+
+/* MONITOR GRID */
+.pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px}
+.pc-slot{background:var(--bg-input);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;transition:.2s;position:relative}
+.pc-slot:hover{transform:translateY(-2px)}
+.pc-slot.occupied{border-color:rgba(255,0,85,.3);background:rgba(255,0,85,.05)}
+.pc-slot.vip{border-color:rgba(245,166,35,.3);background:rgba(245,166,35,.05)}
+.pc-slot.free{border-color:rgba(0,229,196,.2);background:rgba(0,229,196,.04)}
+.pc-slot .pc-num{font-size:14px;font-weight:800;margin-bottom:4px}
+.pc-slot .pc-status{font-size:10px;font-weight:700;letter-spacing:.5px}
+.pc-slot.occupied .pc-status{color:var(--mag)}
+.pc-slot.vip .pc-num{color:var(--gold)}
+.pc-slot.free .pc-status{color:var(--cyan)}
+.pc-slot .pc-user{font-size:9px;color:var(--muted);margin-top:2px;font-weight:600}
+.pc-slot .pc-timer{position:absolute;top:5px;right:7px;font-size:9px;color:var(--muted);font-weight:700}
+
+/* MEMBER CARD */
+.member-info{background:var(--bg);border:1px solid rgba(255,255,255,.04);border-radius:12px;padding:14px;margin-bottom:16px}
+.member-row{display:flex;align-items:center;gap:12px}
+.member-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--mag),var(--pur));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0}
+.member-name{font-size:15px;font-weight:700}
+.member-tag{font-size:12px;color:var(--cyan);font-weight:600;margin-top:2px}
+
+/* TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border2)}
+.tl-item:last-child{border-bottom:none}
+.tl-time{font-size:12px;font-weight:700;color:var(--muted);min-width:42px}
+.tl-content{flex:1}
+.tl-name{font-size:13px;font-weight:700}
+.tl-detail{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* DIVIDER */
+.divider{border:none;border-top:1px dashed rgba(255,255,255,.07);margin:20px 0}
+
+/* PRICE TAG */
+.price-tag{font-size:28px;font-weight:900;color:var(--mag);text-shadow:0 0 20px rgba(255,0,85,.2)}
+
+/* STATUS BOX */
+.status-box{padding:12px 16px;border-radius:10px;font-size:13px;font-weight:700;text-align:center;background:rgba(0,229,196,.06);color:var(--cyan);border:1px solid rgba(0,229,196,.15);margin-top:8px}
+
+/* PROGRESS */
+.prog-bar{width:100%;height:6px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;border-radius:4px;transition:.5s}
+
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border2)}
+.lb-row:last-child{border-bottom:none}
+.lb-rank{width:24px;font-size:13px;font-weight:800;color:var(--muted);text-align:center}
+.lb-rank.top{color:var(--gold)}
+.lb-name{flex:1;font-size:13px;font-weight:700}
+.lb-pts{font-size:13px;font-weight:800;color:var(--cyan)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:18px;padding:28px;width:100%;max-width:440px;position:relative}
+.modal h3{font-size:17px;font-weight:800;margin-bottom:18px}
+.modal-close{position:absolute;top:18px;right:18px;background:var(--bg-input);border:none;color:var(--muted);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{color:var(--text)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg-card);border:1px solid rgba(0,229,196,.3);border-radius:12px;padding:14px 18px;font-size:13px;font-weight:700;color:var(--cyan);z-index:300;transform:translateY(80px);opacity:0;transition:.35s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--bg-input);padding:4px;border-radius:10px;margin-bottom:18px}
+.tab{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);border:none;background:none;cursor:pointer;border-radius:7px;transition:.2s}
+.tab.active{background:var(--bg-card);color:var(--text);border:1px solid var(--border2)}
+
+/* RECEIPT */
+.receipt-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:13px}
+.receipt-row:last-child{border-bottom:none}
+.receipt-total{display:flex;justify-content:space-between;padding:12px 0;font-size:16px;font-weight:800;border-top:1px dashed rgba(255,255,255,.1)}
+
+/* CHART BAR */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:12px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:6px 6px 0 0;transition:.6s;min-height:4px}
+.bar-label{font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap}
+.bar-val{font-size:10px;font-weight:800;color:var(--text)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+
+/* RESPONSIVE */
+@media(min-width:700px){
+  .page{padding:32px 32px}
+  .stat-val{font-size:30px}
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page.active{animation:fadeIn .25s ease}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.pulse{animation:pulse 2s infinite}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">E-SPORT<span>.</span>ARENA</div>
+  <button class="nav-btn active" onclick="gotoPage('dashboard')">Dashboard</button>
+  <button class="nav-btn" onclick="gotoPage('booking')">Booking</button>
+  <button class="nav-btn" onclick="gotoPage('monitor')">Monitor Studio</button>
+  <button class="nav-btn" onclick="gotoPage('member')">Data Member</button>
+  <button class="nav-btn" onclick="gotoPage('laporan')">Keuangan</button>
+  <div class="topbar-right">
+    <div class="notif-btn" onclick="showToast('3 notifikasi baru')"><span>🔔</span><div class="notif-dot"></div></div>
+    <div class="badge-online"><div class="dot"></div><span>Kasir_01</span></div>
+  </div>
+</div>
+
+<!-- ================================================ DASHBOARD ================================================ -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Dashboard Operasional
+        <small id="tanggal-now">Memuat...</small>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="gotoPage('booking')">+ Booking Baru</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card s1">
+      <div class="stat-label">Pendapatan Hari Ini</div>
+      <div class="stat-val">Rp 1,2jt</div>
+      <div class="stat-sub">↑ 18% vs kemarin</div>
+    </div>
+    <div class="stat-card s2">
+      <div class="stat-label">PC Aktif</div>
+      <div class="stat-val">14 / 20</div>
+      <div class="stat-sub">70% occupancy</div>
+    </div>
+    <div class="stat-card s3">
+      <div class="stat-label">Total Booking</div>
+      <div class="stat-val">32</div>
+      <div class="stat-sub">Sejak buka tadi</div>
+    </div>
+    <div class="stat-card s4">
+      <div class="stat-label">Member Aktif</div>
+      <div class="stat-val">148</div>
+      <div class="stat-sub">12 bergabung minggu ini</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Aktivitas Booking Hari Ini</div>
+          <span class="badge b-green pulse">● LIVE</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Waktu</th><th>Member</th><th>PC</th><th>Durasi</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>08:30</td><td>Aji Santoso</td><td>REG-02</td><td>2 jam</td><td><span class="badge b-gray">Selesai</span></td><td><button class="btn btn-sm btn-ghost" onclick="showReceipt('Aji Santoso','REG-02','2 jam','14.000')">Struk</button></td></tr>
+              <tr><td>09:00</td><td>RRQ Gaming</td><td>VIP-01</td><td>4 jam</td><td><span class="badge b-gray">Selesai</span></td><td><button class="btn btn-sm btn-ghost" onclick="showReceipt('RRQ Gaming','VIP-01','4 jam','60.000')">Struk</button></td></tr>
+              <tr><td>11:30</td><td>Dewi Ayu</td><td>REG-07</td><td>3 jam</td><td><span class="badge b-gold">Berjalan</span></td><td><button class="btn btn-sm btn-cyan" onclick="showExtendModal('Dewi Ayu')">+ Durasi</button></td></tr>
+              <tr><td>12:00</td><td>Fajar BNL</td><td>VCT-01</td><td>5 jam</td><td><span class="badge b-gold">Berjalan</span></td><td><button class="btn btn-sm btn-cyan" onclick="showExtendModal('Fajar BNL')">+ Durasi</button></td></tr>
+              <tr><td>14:00</td><td>Rizal Rafarrel</td><td>REG-05</td><td>3 jam</td><td><span class="badge b-pur">Upcoming</span></td><td><button class="btn btn-sm btn-danger" onclick="showToast('Booking dibatalkan')">Batal</button></td></tr>
+              <tr><td>15:00</td><td>Valentino G.</td><td>VIP-03</td><td>2 jam</td><td><span class="badge b-pur">Upcoming</span></td><td><button class="btn btn-sm btn-danger" onclick="showToast('Booking dibatalkan')">Batal</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-head">
+          <div class="card-title">Pendapatan 7 Hari Terakhir</div>
+        </div>
+        <div class="bar-chart" id="weekly-chart"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Kapasitas Studio</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>PC Reguler (12 unit)</span><span style="font-weight:700;color:var(--mag)">9/12</span></div>
+            <div class="prog-bar"><div class="prog-fill" style="width:75%;background:var(--mag)"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>PC VIP (4 unit)</span><span style="font-weight:700;color:var(--gold)">3/4</span></div>
+            <div class="prog-bar"><div class="prog-fill" style="width:75%;background:var(--gold)"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>VCT Stage (4 unit)</span><span style="font-weight:700;color:var(--cyan)">2/4</span></div>
+            <div class="prog-bar"><div class="prog-fill" style="width:50%;background:var(--cyan)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Top Member Bulan Ini</div>
+        </div>
+        <div class="lb-row"><div class="lb-rank top">🥇</div><div class="lb-name">Rizal Rafarrel</div><div class="lb-pts">24 jam</div></div>
+        <div class="lb-row"><div class="lb-rank top">🥈</div><div class="lb-name">Aji Santoso</div><div class="lb-pts">21 jam</div></div>
+        <div class="lb-row"><div class="lb-rank top">🥉</div><div class="lb-name">RRQ Gaming</div><div class="lb-pts">18 jam</div></div>
+        <div class="lb-row"><div class="lb-rank">4</div><div class="lb-name">Dewi Ayu</div><div class="lb-pts">15 jam</div></div>
+        <div class="lb-row"><div class="lb-rank">5</div><div class="lb-name">Fajar BNL</div><div class="lb-pts">12 jam</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================ BOOKING ================================================ -->
+<div class="page" id="page-booking">
+  <div class="page-header">
+    <div class="page-title">Pendaftaran Booking
+      <small>Input transaksi sewa baru</small>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Form Transaksi</div></div>
+
+      <div class="fg">
+        <label>Cari Member</label>
+        <div class="row2">
+          <input type="text" id="search-member" placeholder="ID Member / No. Telepon" value="MBR001">
+          <button class="btn btn-ghost" onclick="searchMember()" style="white-space:nowrap">Cari</button>
+        </div>
+      </div>
+
+      <div class="member-info" id="member-card" style="display:none">
+        <div class="member-row">
+          <div class="member-avatar" id="m-avatar">RR</div>
+          <div>
+            <div class="member-name" id="m-name">Rizal Rafarrel Fatihul Ihsan</div>
+            <div class="member-tag" id="m-tag">⭐ Premium Member · 081234567xxx</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Kategori Area</label>
+        <div class="tiles">
+          <label class="tile"><input type="radio" name="kat" value="reguler" checked><span class="tile-icon">🖥️</span>PC Reguler</label>
+          <label class="tile"><input type="radio" name="kat" value="vip"><span class="tile-icon">👑</span>PC VIP</label>
+          <label class="tile"><input type="radio" name="kat" value="vct"><span class="tile-icon">🏆</span>VCT Stage</label>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="fg" style="margin-bottom:0">
+          <label>Nomor PC</label>
+          <select id="pc-select">
+            <option>PRX-REG-01</option><option>PRX-REG-02</option><option selected>PRX-REG-05</option>
+            <option>PRX-REG-06</option><option>PRX-REG-07</option>
+          </select>
+        </div>
+        <div class="fg" style="margin-bottom:0">
+          <label>Game Pilihan</label>
+          <select>
+            <option>Valorant</option><option>PUBG</option><option>Mobile Legends</option><option>Free Fire</option><option>CS2</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="height:14px"></div>
+      <div class="row2">
+        <div class="fg" style="margin-bottom:0">
+          <label>Tanggal</label>
+          <input type="date" id="booking-date" value="2026-06-09">
+        </div>
+        <div class="fg" style="margin-bottom:0">
+          <label>Jam Mulai</label>
+          <input type="time" id="booking-time" value="14:00">
+        </div>
+      </div>
+
+      <div style="height:14px"></div>
+      <div class="fg">
+        <label>Durasi (jam)</label>
+        <div class="tiles">
+          <label class="tile"><input type="radio" name="dur" value="1"><span class="tile-icon" style="font-size:14px">1</span>1 Jam</label>
+          <label class="tile"><input type="radio" name="dur" value="2"><span class="tile-icon" style="font-size:14px">2</span>2 Jam</label>
+          <label class="tile"><input type="radio" name="dur" value="3" checked><span class="tile-icon" style="font-size:14px">3</span>3 Jam</label>
+          <label class="tile"><input type="radio" name="dur" value="5"><span class="tile-icon" style="font-size:14px">5</span>5 Jam</label>
+        </div>
+      </div>
+
+      <button class="btn btn-ghost btn-block" onclick="checkSlot()" style="margin-bottom:8px">🔍 Cek Ketersediaan Slot</button>
+      <div class="status-box" id="slot-status" style="display:none">✅ Slot Tersedia untuk Dipesan</div>
+
+      <hr class="divider">
+
+      <div class="fg">
+        <label>Metode Pembayaran</label>
+        <select id="payment-method">
+          <option>QRIS (GoPay / Shopee / Dana)</option>
+          <option>Tunai / Cash</option>
+          <option>Transfer Bank</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label>Catatan Tambahan</label>
+        <input type="text" placeholder="Kosongkan jika tidak ada..." style="padding:10px 14px">
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0">
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700">Total Tagihan</div>
+          <div class="price-tag" id="total-price">Rp 21.000,-</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Tarif Rp 7.000 × 3 jam</div>
+        </div>
+        <div style="text-align:right;font-size:12px;color:var(--muted)">
+          <div>Poin diperoleh:</div>
+          <div style="font-size:18px;font-weight:800;color:var(--gold)">+30 pts</div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <button class="btn btn-ghost" style="flex:1" onclick="resetForm()">Batal</button>
+        <button class="btn btn-primary" style="flex:2" onclick="confirmBooking()">✔ Konfirmasi Transaksi</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Jadwal Slot Hari Ini</div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Waktu</th><th>PC Reguler</th><th>PC VIP</th></tr></thead>
+            <tbody>
+              <tr><td>09:00</td><td><span class="badge b-green">Tersedia</span></td><td><span class="badge b-green">Tersedia</span></td></tr>
+              <tr><td>10:00</td><td><span class="badge b-red">Aji S.</span></td><td><span class="badge b-green">Tersedia</span></td></tr>
+              <tr><td>11:00</td><td><span class="badge b-red">Aji S.</span></td><td><span class="badge b-red">RRQ Gaming</span></td></tr>
+              <tr><td>12:00</td><td><span class="badge b-green">Tersedia</span></td><td><span class="badge b-red">RRQ Gaming</span></td></tr>
+              <tr><td>13:00</td><td><span class="badge b-green">Tersedia</span></td><td><span class="badge b-green">Tersedia</span></td></tr>
+              <tr><td>14:00</td><td><span class="badge b-pur">Rizal R.</span></td><td><span class="badge b-green">Tersedia</span></td></tr>
+              <tr><td>15:00</td><td><span class="badge b-green">Tersedia</span></td><td><span class="badge b-pur">Valentino</span></td></tr>
+              <tr><td>16:00</td><td><span class="badge b-green">Tersedia</span></td><td><span class="badge b-green">Tersedia</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Tarif Sewa</div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Kategori</th><th>Per Jam</th><th>Paket 5 Jam</th></tr></thead>
+            <tbody>
+              <tr><td>🖥️ PC Reguler</td><td style="color:var(--text);font-weight:700">Rp 7.000</td><td><span class="badge b-green">Rp 30.000</span></td></tr>
+              <tr><td>👑 PC VIP</td><td style="color:var(--text);font-weight:700">Rp 15.000</td><td><span class="badge b-gold">Rp 65.000</span></td></tr>
+              <tr><td>🏆 VCT Stage</td><td style="color:var(--text);font-weight:700">Rp 20.000</td><td><span class="badge b-pur">Rp 85.000</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:10px">* Premium member diskon 10%. VCT Stage termasuk kursi gaming & headset pro.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================ MONITOR ================================================ -->
+<div class="page" id="page-monitor">
+  <div class="page-header">
+    <div class="page-title">Monitor Studio Real-time
+      <small>Status semua unit — diperbarui otomatis</small>
+    </div>
+    <span class="badge b-green pulse">● LIVE</span>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card s1"><div class="stat-label">Sedang Digunakan</div><div class="stat-val">14</div></div>
+    <div class="stat-card s2"><div class="stat-label">Tersedia</div><div class="stat-val">6</div></div>
+    <div class="stat-card s3"><div class="stat-label">Maintenance</div><div class="stat-val">0</div></div>
+    <div class="stat-card s4"><div class="stat-label">Total Unit</div><div class="stat-val">20</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head"><div class="card-title">PC Reguler — 12 Unit</div></div>
+      <div class="pc-grid" id="reguler-grid"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card">
+        <div class="card-head"><div class="card-title">PC VIP — 4 Unit</div></div>
+        <div class="pc-grid" id="vip-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">VCT Stage — 4 Unit</div></div>
+        <div class="pc-grid" id="vct-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-head"><div class="card-title">Timeline Sesi Aktif</div></div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-time">11:30</div><div class="tl-content"><div class="tl-name">Dewi Ayu · REG-07</div><div class="tl-detail">Valorant · selesai 14:30 · <span style="color:var(--gold)">sisa 45 menit</span></div></div><button class="btn btn-sm btn-cyan" onclick="showExtendModal('Dewi Ayu')">+ Perpanjang</button></div>
+      <div class="tl-item"><div class="tl-time">12:00</div><div class="tl-content"><div class="tl-name">Fajar BNL · VCT-01</div><div class="tl-detail">PUBG · selesai 17:00 · <span style="color:var(--cyan)">3 jam 45 menit lagi</span></div></div><button class="btn btn-sm btn-ghost" onclick="showToast('Sesi diakhiri oleh kasir')">Akhiri</button></div>
+      <div class="tl-item"><div class="tl-time">13:15</div><div class="tl-content"><div class="tl-name">Budi Kurniawan · REG-03</div><div class="tl-detail">CS2 · selesai 15:15 · <span style="color:var(--cyan)">2 jam lagi</span></div></div><button class="btn btn-sm btn-ghost" onclick="showToast('Sesi diakhiri oleh kasir')">Akhiri</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================ MEMBER ================================================ -->
+<div class="page" id="page-member">
+  <div class="page-header">
+    <div class="page-title">Data Member
+      <small>148 anggota terdaftar</small>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="showAddMember()">+ Tambah Member</button>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="row2">
+      <input type="text" placeholder="🔍  Cari nama / ID / telepon..." oninput="filterMembers(this.value)">
+      <select style="max-width:160px">
+        <option>Semua Tier</option>
+        <option>Premium</option>
+        <option>Regular</option>
+        <option>Bronze</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Nama</th><th>Tier</th><th>Poin</th><th>Total Jam</th><th>Bergabung</th><th>Aksi</th></tr></thead>
+        <tbody id="member-table">
+          <tr><td>MBR001</td><td><strong>Rizal Rafarrel F.I.</strong></td><td><span class="badge b-gold">⭐ Premium</span></td><td>3.240</td><td>54 jam</td><td>Jan 2025</td><td><button class="btn btn-sm btn-cyan" onclick="showToast('Profil member dibuka')">Detail</button></td></tr>
+          <tr><td>MBR002</td><td><strong>Aji Santoso</strong></td><td><span class="badge b-gold">⭐ Premium</span></td><td>2.870</td><td>47 jam</td><td>Feb 2025</td><td><button class="btn btn-sm btn-cyan" onclick="showToast('Profil member dibuka')">Detail</button></td></tr>
+          <tr><td>MBR003</td><td><strong>Dewi Ayu Lestari</strong></td><td><span class="badge b-pur">Regular</span></td><td>1.200</td><td>22 jam</td><td>Mar 2025</td><td><button class="btn btn-sm btn-cyan" onclick="showToast('Profil member dibuka')">Detail</button></td></tr>
+          <tr><td>MBR004</td><td><strong>Fajar BNL</strong></td><td><span class="badge b-pur">Regular</span></td><td>980</td><td>18 jam</td><td>Mar 2025</td><td><button class="btn btn-sm btn-cyan" onclick="showToast('Profil member dibuka')">Detail</button></td></tr>
+          <tr><td>MBR005</td><td><strong>Valentino G.</strong></td><td><span class="badge b-gray">Bronze</span></td><td>450</td><td>9 jam</td><td>Mei 2025</td><td><button class="btn btn-sm btn-cyan" onclick="showToast('Profil member dibuka')">Detail</button></td></tr>
+          <tr><td>MBR006</td><td><strong>RRQ Gaming House</strong></td><td><span class="badge b-gold">⭐ Premium</span></td><td>5.100</td><td>86 jam</td><td>Des 2024</td><td><button class="btn btn-sm btn-cyan" onclick="showToast('Profil member dibuka')">Detail</button></td></tr>
+          <tr><td>MBR007</td><td><strong>Budi Kurniawan</strong></td><td><span class="badge b-gray">Bronze</span></td><td>310</td><td>6 jam</td><td>Jun 2025</td><td><button class="btn btn-sm btn-cyan" onclick="showToast('Profil member dibuka')">Detail</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:12px;color:var(--muted)">
+      <span>Menampilkan 7 dari 148 member</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-ghost btn-sm">← Prev</button>
+        <button class="btn btn-ghost btn-sm">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================ LAPORAN ================================================ -->
+<div class="page" id="page-laporan">
+  <div class="page-header">
+    <div class="page-title">Laporan Keuangan
+      <small>Rekap pendapatan & transaksi</small>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="showToast('Laporan diekspor ke PDF')">⬇ Export PDF</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card s1"><div class="stat-label">Pemasukan Hari Ini</div><div class="stat-val">Rp 1,2jt</div><div class="stat-sub">32 transaksi</div></div>
+    <div class="stat-card s2"><div class="stat-label">Bulan Juni</div><div class="stat-val">Rp 18,5jt</div><div class="stat-sub">312 transaksi</div></div>
+    <div class="stat-card s3"><div class="stat-label">Total 2025</div><div class="stat-val">Rp 142jt</div><div class="stat-sub">Tahun berjalan</div></div>
+    <div class="stat-card s4"><div class="stat-label">Rata-rata/Hari</div><div class="stat-val">Rp 617rb</div><div class="stat-sub">Rata-rata Juni</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Riwayat Transaksi</div>
+        <div class="row2" style="gap:6px">
+          <select style="font-size:11px;padding:6px 10px;width:auto">
+            <option>Hari Ini</option><option>7 Hari</option><option>30 Hari</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Jam</th><th>Member</th><th>PC</th><th>Dur.</th><th>Bayar</th><th>Nominal</th></tr></thead>
+          <tbody>
+            <tr><td>08:30</td><td>Aji S.</td><td>REG-02</td><td>2j</td><td><span class="badge b-gray">Tunai</span></td><td style="color:var(--cyan);font-weight:700">Rp 14.000</td></tr>
+            <tr><td>09:00</td><td>RRQ</td><td>VIP-01</td><td>4j</td><td><span class="badge b-pur">QRIS</span></td><td style="color:var(--cyan);font-weight:700">Rp 60.000</td></tr>
+            <tr><td>11:30</td><td>Dewi A.</td><td>REG-07</td><td>3j</td><td><span class="badge b-gray">Tunai</span></td><td style="color:var(--cyan);font-weight:700">Rp 21.000</td></tr>
+            <tr><td>12:00</td><td>Fajar B.</td><td>VCT-01</td><td>5j</td><td><span class="badge b-pur">QRIS</span></td><td style="color:var(--cyan);font-weight:700">Rp 100.000</td></tr>
+            <tr><td>13:15</td><td>Budi K.</td><td>REG-03</td><td>2j</td><td><span class="badge b-gray">Tunai</span></td><td style="color:var(--cyan);font-weight:700">Rp 14.000</td></tr>
+            <tr><td>14:00</td><td>Rizal R.</td><td>REG-05</td><td>3j</td><td><span class="badge b-green">Transfer</span></td><td style="color:var(--cyan);font-weight:700">Rp 18.900</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="border-top:1px dashed rgba(255,255,255,.07);margin-top:16px;padding-top:14px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--muted)">Total Hari Ini</span>
+        <span style="font-size:22px;font-weight:900;color:var(--cyan)">Rp 1.227.900,-</span>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Pembayaran Populer</div></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>QRIS Digital</span><span style="color:var(--pur);font-weight:700">58%</span></div>
+            <div class="prog-bar"><div class="prog-fill" style="width:58%;background:var(--pur)"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>Tunai / Cash</span><span style="color:var(--gold);font-weight:700">29%</span></div>
+            <div class="prog-bar"><div class="prog-fill" style="width:29%;background:var(--gold)"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>Transfer Bank</span><span style="color:var(--cyan);font-weight:700">13%</span></div>
+            <div class="prog-bar"><div class="prog-fill" style="width:13%;background:var(--cyan)"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Pendapatan per Area</div></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="receipt-row"><span>PC Reguler</span><span style="color:var(--text);font-weight:700">Rp 642.000</span></div>
+          <div class="receipt-row"><span>PC VIP</span><span style="color:var(--gold);font-weight:700">Rp 435.000</span></div>
+          <div class="receipt-row"><span>VCT Stage</span><span style="color:var(--pur);font-weight:700">Rp 150.900</span></div>
+          <div class="receipt-total"><span>Total Hari Ini</span><span style="color:var(--cyan)">Rp 1.227.900</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-receipt">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-receipt')">✕</button>
+    <h3>🧾 Struk Transaksi</h3>
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px">PRX Arena · Yogyakarta</div>
+    <div class="receipt-row"><span>Member</span><span id="r-member" style="font-weight:700"></span></div>
+    <div class="receipt-row"><span>Unit</span><span id="r-pc" style="font-weight:700"></span></div>
+    <div class="receipt-row"><span>Durasi</span><span id="r-dur" style="font-weight:700"></span></div>
+    <div class="receipt-row"><span>Metode</span><span style="font-weight:700">Tunai</span></div>
+    <div class="receipt-total"><span>Total Dibayar</span><span style="color:var(--cyan)">Rp <span id="r-total"></span>,-</span></div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:12px">Terima kasih sudah bermain di PRX Arena! 🎮</div>
+    <button class="btn btn-primary btn-block" style="margin-top:16px" onclick="showToast('Struk dicetak!');closeModal('modal-receipt')">🖨 Cetak Struk</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-extend">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-extend')">✕</button>
+    <h3>⏱ Perpanjang Durasi</h3>
+    <div class="member-info" style="margin-bottom:16px">
+      <div style="font-size:13px;font-weight:700" id="extend-name"></div>
+      <div style="font-size:12px;color:var(--muted)">Sesi berjalan · REG-07</div>
+    </div>
+    <div class="fg">
+      <label>Tambah Durasi</label>
+      <div class="tiles">
+        <label class="tile"><input type="radio" name="ext" value="1" checked><span class="tile-icon" style="font-size:14px">1</span>1 Jam</label>
+        <label class="tile"><input type="radio" name="ext" value="2"><span class="tile-icon" style="font-size:14px">2</span>2 Jam</label>
+        <label class="tile"><input type="radio" name="ext" value="3"><span class="tile-icon" style="font-size:14px">3</span>3 Jam</label>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Metode Pembayaran</label>
+      <select><option>QRIS</option><option>Tunai</option><option>Transfer</option></select>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <span style="color:var(--muted);font-size:13px">Tambahan bayar</span>
+      <span style="font-size:20px;font-weight:800;color:var(--mag)">Rp 7.000,-</span>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="showToast('Durasi berhasil diperpanjang!');closeModal('modal-extend')">Konfirmasi Perpanjangan</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-member">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-add-member')">✕</button>
+    <h3>👤 Daftarkan Member Baru</h3>
+    <div class="fg"><label>Nama Lengkap</label><input type="text" placeholder="Masukkan nama..."></div>
+    <div class="fg"><label>No. Telepon</label><input type="text" placeholder="08xxxxxxxxxx"></div>
+    <div class="fg"><label>Tier Awal</label>
+      <div class="tiles">
+        <label class="tile"><input type="radio" name="tier" value="bronze" checked><span class="tile-icon">🥉</span>Bronze</label>
+        <label class="tile"><input type="radio" name="tier" value="regular"><span class="tile-icon">🎮</span>Regular</label>
+        <label class="tile"><input type="radio" name="tier" value="premium"><span class="tile-icon">⭐</span>Premium</label>
+      </div>
+    </div>
+    <div class="fg"><label>Email (opsional)</label><input type="text" placeholder="email@contoh.com"></div>
+    <button class="btn btn-primary btn-block" onclick="showToast('Member baru berhasil didaftarkan!');closeModal('modal-add-member')">Daftarkan Member</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast-el"></div>
+
+<script>
+const pages=['dashboard','booking','monitor','member','laporan'];
+
+function gotoPage(id){
+  pages.forEach(p=>{
+    document.getElementById('page-'+p).classList.remove('active');
+    document.querySelectorAll('.nav-btn').forEach((b,i)=>{if(b.getAttribute('onclick').includes(p))b.classList.remove('active')});
+  });
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{if(b.getAttribute('onclick').includes("'"+id+"'"))b.classList.add('active')});
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast-el');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function searchMember(){
+  const mc=document.getElementById('member-card');
+  mc.style.display='block';
+  showToast('Member ditemukan: Rizal Rafarrel');
+}
+
+function checkSlot(){
+  const s=document.getElementById('slot-status');
+  s.style.display='block';
+  showToast('Slot tersedia!');
+}
+
+function resetForm(){
+  document.getElementById('member-card').style.display='none';
+  document.getElementById('slot-status').style.display='none';
+  showToast('Form dikosongkan');
+}
+
+function confirmBooking(){
+  showToast('✅ Booking berhasil dikonfirmasi!');
+  setTimeout(()=>gotoPage('monitor'),1200);
+}
+
+function showReceipt(m,pc,dur,total){
+  document.getElementById('r-member').textContent=m;
+  document.getElementById('r-pc').textContent=pc;
+  document.getElementById('r-dur').textContent=dur;
+  document.getElementById('r-total').textContent=total;
+  document.getElementById('modal-receipt').classList.add('open');
+}
+
+function showExtendModal(name){
+  document.getElementById('extend-name').textContent=name;
+  document.getElementById('modal-extend').classList.add('open');
+}
+
+function showAddMember(){
+  document.getElementById('modal-add-member').classList.add('open');
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+
+function filterMembers(q){
+  const rows=document.querySelectorAll('#member-table tr');
+  rows.forEach(r=>{
+    r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())||q===''?'':'none';
+  });
+}
+
+// PC GRID BUILD
+function buildGrid(id,count,data){
+  const el=document.getElementById(id);
+  el.innerHTML='';
+  data.forEach((d,i)=>{
+    const div=document.createElement('div');
+    div.className='pc-slot '+(d.status||'free');
+    div.innerHTML=`<div class="pc-num">${d.name}</div><div class="pc-status">${d.status==='occupied'?'Aktif':d.status==='vip'?'VIP Aktif':'Tersedia'}</div><div class="pc-user">${d.user||''}</div>${d.timer?'<div class="pc-timer">'+d.timer+'</div>':''}`;
+    div.onclick=()=>showToast(d.status==='free'?d.name+' tersedia':'Sesi: '+d.user);
+    el.appendChild(div);
+  });
+}
+
+const regulerData=[
+  {name:'REG-01',status:'occupied',user:'Budi K.',timer:'1:45'},
+  {name:'REG-02',status:'free'},
+  {name:'REG-03',status:'occupied',user:'Rafi M.',timer:'0:32'},
+  {name:'REG-04',status:'occupied',user:'Sinta A.',timer:'2:10'},
+  {name:'REG-05',status:'free'},
+  {name:'REG-06',status:'occupied',user:'Hendra S.',timer:'3:00'},
+  {name:'REG-07',status:'occupied',user:'Dewi A.',timer:'0:45'},
+  {name:'REG-08',status:'free'},
+  {name:'REG-09',status:'occupied',user:'Tomy F.',timer:'1:20'},
+  {name:'REG-10',status:'occupied',user:'Anisa L.',timer:'2:55'},
+  {name:'REG-11',status:'occupied',user:'Gani P.',timer:'0:18'},
+  {name:'REG-12',status:'free'},
+];
+const vipData=[
+  {name:'VIP-01',status:'vip',user:'RRQ Gaming',timer:'1:30'},
+  {name:'VIP-02',status:'free'},
+  {name:'VIP-03',status:'vip',user:'Aji S.',timer:'2:00'},
+  {name:'VIP-04',status:'free'},
+];
+const vctData=[
+  {name:'VCT-01',status:'occupied',user:'Fajar BNL',timer:'3:45'},
+  {name:'VCT-02',status:'free'},
+  {name:'VCT-03',status:'occupied',user:'Team X',timer:'1:10'},
+  {name:'VCT-04',status:'free'},
+];
+buildGrid('reguler-grid',12,regulerData);
+buildGrid('vip-grid',4,vipData);
+buildGrid('vct-grid',4,vctData);
+
+// BAR CHART
+const days=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const vals=[620,890,740,1100,980,1350,1200];
+const maxV=Math.max(...vals);
+const chart=document.getElementById('weekly-chart');
+days.forEach((d,i)=>{
+  const col=document.createElement('div');
+  col.className='bar-col';
+  const pct=Math.round((vals[i]/maxV)*100);
+  const isToday=i===6;
+  col.innerHTML=`<div class="bar-val" style="color:${isToday?'var(--cyan)':'var(--muted)'}">${vals[i]>=1000?(vals[i]/1000).toFixed(1)+'jt':vals[i]+'rb'}</div><div class="bar" style="height:${pct}%;background:${isToday?'var(--cyan)':'rgba(255,255,255,.1)'}"></div><div class="bar-label">${d}${isToday?' ◀':''}</div>`;
+  chart.appendChild(col);
+});
+
+// DATE DISPLAY
+const now=new Date();
+document.getElementById('tanggal-now').textContent=now.toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+// AUTO SHOW MEMBER ON LOAD
+document.getElementById('member-card').style.display='block';
+
+// CLOSE MODAL ON OVERLAY CLICK
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')});
+});
+</script>
+</body>
+</html>
